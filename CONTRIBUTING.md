@@ -291,13 +291,7 @@ Constants that are not expected to change over the codebase (e.g. mechanism loca
 Configuration, which are tunable values and settings (e.g. motor configuration, PID values, tolerances), should be placed in a `___Config` class in the relevant package.
 
 ### AI
-Do not use AI to generate large amounts of code, especially when the task is too difficult for your skills.
-
-If using autocomplete or code generation, please review the code very carefully and make sure it works.
-
-Rookies: do not generate code snippets using AI.
-
-It is okay to use AI for research or guidance purposes.
+Visit [AI_POLICY.md](./AI_POLICY.md)
 
 ## Workflow
 Recommended step-by-step workflow or development process for programmers:
