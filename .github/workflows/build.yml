@@ -10,13 +10,13 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - '**.md'
-      - 'trajectory/**'
+      - "**.md"
+      - "trajectory/**"
 
   pull_request:
     paths-ignore:
-      - '**.md'
-      - 'trajectory/**'
+      - "**.md"
+      - "trajectory/**"
 
   workflow_dispatch:
 
@@ -50,7 +50,7 @@ jobs:
       - name: Check out vision library
         uses: actions/checkout@v6
         with:
-          repository: RyanDennis916/olorin
+          repository: RyanDennis916/vision-new
           path: vision-new
           token: ${{ secrets.VISION_NEW_READ_TOKEN || github.token }}
           persist-credentials: false
@@ -62,6 +62,12 @@ jobs:
       # Grant execute permission for gradlew
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
 
       - name: Check formatting
         run: ./gradlew spotlessJavaCheck
