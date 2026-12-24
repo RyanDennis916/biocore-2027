@@ -171,3 +171,7 @@ tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
     options.compilerArgs.add '-XDstringConcat=inline'
 }
+
+tasks.named('check') {
+    dependsOn gradle.includedBuild('vision-new').task(':check')
+}
