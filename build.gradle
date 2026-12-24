@@ -11,9 +11,7 @@ java {
 }
 
 sourceSets.main.java {
-    srcDir '../vision-new'
     exclude 'frc/robot/vision/Camera.java', 'frc/robot/vision/VisionSubsystem.java'
-    exclude 'VisionConst.java', 'tests/**'
 }
 
 def ROBOT_MAIN_CLASS = "frc.robot.Main"
@@ -104,6 +102,7 @@ dependencies {
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation 'org.team1280:vision-new:0.1.0'
 
     def akitJson = new groovy.json.JsonSlurper().parseText(new File(projectDir.getAbsolutePath() + "/vendordeps/AdvantageKit.json").text)
     annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitJson.version"
