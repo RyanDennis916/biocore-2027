@@ -73,29 +73,38 @@ public class Robot extends LoggedRobot implements Sendable {
 
     private final String robotProfileId =
             Preferences.getString("RobotProfile", DEFAULT_ROBOT_PROFILE_ID);
-    private final RobotProfile robotProfile = RobotProfileSelector.select(
-            robotProfileId,
-            Map.of(DEFAULT_ROBOT_PROFILE_ID, new RobotProfile(
-                    TunerConstants.DrivetrainConstants,
-                    List.of(
-                            TunerConstants.FrontLeft,
-                            TunerConstants.FrontRight,
-                            TunerConstants.BackLeft,
-                            TunerConstants.BackRight),
-                    List.of(
-                            new CameraConfig("Intake", VisionConst.INTAKE_CAMERA_TRANSFORM),
-                            new CameraConfig("Back", VisionConst.BACK_CAMERA_TRANSFORM),
-                            new CameraConfig("Right", VisionConst.RIGHT_CAMERA_TRANSFORM)))));
+    private final RobotProfile robotProfile =
+            RobotProfileSelector.select(
+                    robotProfileId,
+                    Map.of(
+                            DEFAULT_ROBOT_PROFILE_ID,
+                            new RobotProfile(
+                                    TunerConstants.DrivetrainConstants,
+                                    List.of(
+                                            TunerConstants.FrontLeft,
+                                            TunerConstants.FrontRight,
+                                            TunerConstants.BackLeft,
+                                            TunerConstants.BackRight),
+                                    List.of(
+                                            new CameraConfig(
+                                                    "Intake", VisionConst.INTAKE_CAMERA_TRANSFORM),
+                                            new CameraConfig(
+                                                    "Back", VisionConst.BACK_CAMERA_TRANSFORM),
+                                            new CameraConfig(
+                                                    "Right",
+                                                    VisionConst.RIGHT_CAMERA_TRANSFORM)))));
 
-    private final OdometryDrivetrain drivetrain = new OdometryDrivetrain(
-            robotProfile.drivetrainConstants(),
-            robotProfile.modules().toArray(SwerveModuleConstants<?, ?, ?>[]::new));
+    private final OdometryDrivetrain drivetrain =
+            new OdometryDrivetrain(
+                    robotProfile.drivetrainConstants(),
+                    robotProfile.modules().toArray(SwerveModuleConstants<?, ?, ?>[]::new));
     private final CandleSubsystem candle = new CandleSubsystem();
-    private final VisionSubsystem vision = new VisionSubsystem(
-            robotProfile.cameras(),
-            AprilTagFieldLayout.loadField(VisionConst.APRIL_TAG_FIELD),
-            VisionConst.MAX_AMBIGUITY,
-            drivetrain::addVisionMeasurement);
+    private final VisionSubsystem vision =
+            new VisionSubsystem(
+                    robotProfile.cameras(),
+                    AprilTagFieldLayout.loadField(VisionConst.APRIL_TAG_FIELD),
+                    VisionConst.MAX_AMBIGUITY,
+                    drivetrain::addVisionMeasurement);
     private final LauncherAssembly launcher = new LauncherAssembly();
     private final SpindexerSubsystem spindexer = new SpindexerSubsystem();
     private final IntakeSubsystem intake = new IntakeSubsystem();

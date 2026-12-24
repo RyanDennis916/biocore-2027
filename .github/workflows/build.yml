@@ -34,15 +34,30 @@ jobs:
     # This grabs the WPILib docker container
     container: wpilib/roborio-cross-ubuntu:2023-22.04
 
+    defaults:
+      run:
+        working-directory: biocore-2027
+
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Checkout your repository under $GITHUB_WORKSPACE, so your job can access it
       - name: Set up Git repository
         uses: actions/checkout@v6
+        with:
+          path: biocore-2027
+          persist-credentials: false
+
+      - name: Check out vision library
+        uses: actions/checkout@v6
+        with:
+          repository: RyanDennis916/olorin
+          path: vision-new
+          token: ${{ secrets.VISION_NEW_READ_TOKEN || github.token }}
+          persist-credentials: false
 
       # Declare the repository safe and not under dubious ownership.
       - name: Add repository to git safe directories
-        run: git config --global --add safe.directory $GITHUB_WORKSPACE
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE/biocore-2027"
 
       # Grant execute permission for gradlew
       - name: Grant execute permission for gradlew
