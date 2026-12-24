@@ -1,6 +1,8 @@
 package frc.robot.drivetrain;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.studica.frc.AHRS;
 
 import edu.wpi.first.math.MathUtil;
@@ -187,13 +189,18 @@ public final class OdometryDrivetrain extends CommandSwerveDrivetrain implements
 
     /** Constructs the drivetrain with odometry trust logic. */
     public OdometryDrivetrain() {
-        super(
+        this(
                 TunerConstants.DrivetrainConstants,
-                ODOMETRY_UPDATE_FREQUENCY,
                 TunerConstants.FrontLeft,
                 TunerConstants.FrontRight,
                 TunerConstants.BackLeft,
                 TunerConstants.BackRight);
+    }
+
+    public OdometryDrivetrain(
+            SwerveDrivetrainConstants drivetrainConstants,
+            SwerveModuleConstants<?, ?, ?>... modules) {
+        super(drivetrainConstants, ODOMETRY_UPDATE_FREQUENCY, modules);
         lastPose = getPose2d();
 
         driveMotors = new TalonFX[4];

@@ -6,11 +6,13 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.Value;
 
-import com.ctre.phoenix6.hardware.Pigeon2;
+import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -20,6 +22,7 @@ import edu.wpi.first.util.sendable.Sendable;
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -34,6 +37,7 @@ import frc.robot.aesthetic.candle.CandleEffect;
 import frc.robot.aesthetic.candle.CandleSubsystem;
 import frc.robot.build.BuildConstants; // generated file: build to resolve
 import frc.robot.drivetrain.OdometryDrivetrain;
+import frc.robot.drivetrain.TunerConstants;
 import frc.robot.field.FieldZoning;
 import frc.robot.intake.IntakeSubsystem;
 import frc.robot.launcher.LauncherAssembly;
@@ -43,23 +47,55 @@ import frc.robot.target.TargetSelector;
 import frc.robot.time.HubStatus;
 import frc.robot.time.MatchTime;
 import frc.robot.trajectory.Trajectory;
+import frc.robot.vision.RobotProfileSelector;
+import frc.robot.vision.VisionConst;
 import frc.robot.vision.VisionSubsystem;
+import frc.robot.vision.VisionSubsystem.CameraConfig;
 
 import org.littletonrobotics.junction.LoggedRobot;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
 public class Robot extends LoggedRobot implements Sendable {
 
-    private final Pigeon2 pigeon = new Pigeon2(26); // Also in TunerConstants.kPigeonId
+    private static final String DEFAULT_ROBOT_PROFILE_ID = "rebuilt-2026";
 
-    private final OdometryDrivetrain drivetrain = new OdometryDrivetrain();
+    private record RobotProfile(
+            SwerveDrivetrainConstants drivetrainConstants,
+            List<SwerveModuleConstants<?, ?, ?>> modules,
+            List<CameraConfig> cameras) {}
+
+    private final String robotProfileId =
+            Preferences.getString("RobotProfile", DEFAULT_ROBOT_PROFILE_ID);
+    private final RobotProfile robotProfile = RobotProfileSelector.select(
+            robotProfileId,
+            Map.of(DEFAULT_ROBOT_PROFILE_ID, new RobotProfile(
+                    TunerConstants.DrivetrainConstants,
+                    List.of(
+                            TunerConstants.FrontLeft,
+                            TunerConstants.FrontRight,
+                            TunerConstants.BackLeft,
+                            TunerConstants.BackRight),
+                    List.of(
+                            new CameraConfig("Intake", VisionConst.INTAKE_CAMERA_TRANSFORM),
+                            new CameraConfig("Back", VisionConst.BACK_CAMERA_TRANSFORM),
+                            new CameraConfig("Right", VisionConst.RIGHT_CAMERA_TRANSFORM)))));
+
+    private final OdometryDrivetrain drivetrain = new OdometryDrivetrain(
+            robotProfile.drivetrainConstants(),
+            robotProfile.modules().toArray(SwerveModuleConstants<?, ?, ?>[]::new));
     private final CandleSubsystem candle = new CandleSubsystem();
-    private final VisionSubsystem vision = new VisionSubsystem(drivetrain::addVisionMeasurement);
+    private final VisionSubsystem vision = new VisionSubsystem(
+            robotProfile.cameras(),
+            AprilTagFieldLayout.loadField(VisionConst.APRIL_TAG_FIELD),
+            VisionConst.MAX_AMBIGUITY,
+            drivetrain::addVisionMeasurement);
     private final LauncherAssembly launcher = new LauncherAssembly();
     private final SpindexerSubsystem spindexer = new SpindexerSubsystem();
     private final IntakeSubsystem intake = new IntakeSubsystem();
@@ -91,6 +127,7 @@ public class Robot extends LoggedRobot implements Sendable {
 
     private void initLogger() {
         Logger.recordMetadata("gitSHA", BuildConstants.GIT_SHA);
+        Logger.recordMetadata("RobotProfile", robotProfileId);
         if (isReal()) {
             Logger.addDataReceiver(new WPILOGWriter()); // Log to a USB stick ("/U/logs")
             Logger.addDataReceiver(new NT4Publisher()); // Publish data to NetworkTables
